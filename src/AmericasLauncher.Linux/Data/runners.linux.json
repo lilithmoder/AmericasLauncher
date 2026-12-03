@@ -1,0 +1,55 @@
+// Linux additions to the upstream runners.json (src/AmericasLauncher/Data/runners.json).
+//
+// Each entry under "runners" changes the runner with that id, field by field, or adds a runner when the id is new
+// (a new runner needs at least "name"). Your own changes go in ~/.local/share/AmericasLauncher/runners.linux.json,
+// which is read after this file and wins over it.
+//
+// Fields: name, gitUrl, notes, launchArgs, style ("victory" or "xcl"), linuxTarget ("x86_64-pc-windows-msvc", the
+// default, built with cargo-xwin; or "x86_64-pc-windows-gnu", built with cargo and mingw-w64-gcc), and
+// buildCommands / exe. buildCommands and exe given here are Linux commands and paths and are used as written; without
+// them the upstream Windows commands are translated (rustup toolchain install -> rustup target add,
+// cargo build -> cargo xwin build --target ...).
+//
+// Upstream XCL (xcl-dev/xcl) says it targets Windows only. The two Linux forks below carry the Wine/vkd3d-proton
+// fixes; run scripts/linux-spike.sh to see which one works with your game, and use a Proton with a recent
+// vkd3d-proton for them (Settings > Proton > per-runner Proton).
+{
+  "runners": {
+    "xcl-gustavsi": {
+      "name": "XCL Linux (gustavsi)",
+      "gitUrl": "https://github.com/gustavsi/xcl.git",
+      "style": "xcl",
+      "notes": "Best with Both",
+      "launchArgs": "run \"{gameFolder}\"",
+      "buildCommands": [
+        "rustup target add x86_64-pc-windows-msvc",
+        "cargo xwin build --target x86_64-pc-windows-msvc --release --workspace"
+      ],
+      "exe": "target/x86_64-pc-windows-msvc/release/xcl.exe",
+      "recommended": {
+        "both": {
+          "summary": "Linux fork of XCL. The Series S/X button sets XCL_DEVICE_TYPE. On NVIDIA, if a pipeline crash appears, try XCL_PSO_DISK_CACHE=0 in Launch Options.",
+          "env": []
+        }
+      }
+    },
+    "xcl-linux": {
+      "name": "XCL Linux (Royalflamejlh)",
+      "gitUrl": "https://github.com/Royalflamejlh/xcl-linux.git",
+      "style": "xcl",
+      "notes": "Best with Both",
+      "launchArgs": "run \"{gameFolder}\"",
+      "buildCommands": [
+        "rustup target add x86_64-pc-windows-msvc",
+        "cargo xwin build --target x86_64-pc-windows-msvc --release --workspace"
+      ],
+      "exe": "target/x86_64-pc-windows-msvc/release/xcl.exe",
+      "recommended": {
+        "both": {
+          "summary": "Unofficial Linux test branch of XCL. The Series S/X button sets XCL_DEVICE_TYPE. On NVIDIA, if a pipeline crash appears, try XCL_PSO_DISK_CACHE=0 in Launch Options.",
+          "env": []
+        }
+      }
+    }
+  }
+}

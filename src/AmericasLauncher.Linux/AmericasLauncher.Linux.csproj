@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Linux build of Americas Launcher: Avalonia UI, runners cross-compiled with cargo-xwin and run under Proton.
+    The Windows project (../AmericasLauncher) is not changed; the files below that compile on Linux unchanged are
+    linked from it, so fixes there reach this build too.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AmericasLauncher</AssemblyName>
+    <RootNamespace>AmericasLauncher.Linux</RootNamespace>
+    <Version>2.1.1</Version>
+    <InformationalVersion>2.1.1-linux</InformationalVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest />
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <!-- Shared with the Windows build, unchanged. -->
+  <ItemGroup>
+    <Compile Include="..\AmericasLauncher\Models\RunnerProfile.cs" Link="Shared\Models\RunnerProfile.cs" />
+    <Compile Include="..\AmericasLauncher\Models\AppConfig.cs" Link="Shared\Models\AppConfig.cs" />
+    <Compile Include="..\AmericasLauncher\Models\RunnerLaunchOptions.cs" Link="Shared\Models\RunnerLaunchOptions.cs" />
+    <Compile Include="..\AmericasLauncher\Models\EnvVarRow.cs" Link="Shared\Models\EnvVarRow.cs" />
+    <Compile Include="..\AmericasLauncher\Models\NvOtherSettings.cs" Link="Shared\Models\NvOtherSettings.cs" />
+    <Compile Include="..\AmericasLauncher\Services\LaunchOptionsService.cs" Link="Shared\Services\LaunchOptionsService.cs" />
+    <Compile Include="..\AmericasLauncher\Services\LaunchOptionsStore.cs" Link="Shared\Services\LaunchOptionsStore.cs" />
+    <Compile Include="..\AmericasLauncher\Services\ConfigService.cs" Link="Shared\Services\ConfigService.cs" />
+    <Compile Include="..\AmericasLauncher\Services\ProcessRunner.cs" Link="Shared\Services\ProcessRunner.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The upstream runner list (read by ConfigService.LoadProfiles) and the Linux overrides on top of it. -->
+    <Content Include="..\AmericasLauncher\Data\runners.json" Link="Data\runners.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Data\runners.linux.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <AvaloniaResource Include="..\AmericasLauncher\assets\logo.png" Link="Assets\logo.png" />
+    <AvaloniaResource Include="..\AmericasLauncher\assets\background.jpg" Link="Assets\background.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AmericasLauncher.Linux.Tests" />
+  </ItemGroup>
+
+</Project>
