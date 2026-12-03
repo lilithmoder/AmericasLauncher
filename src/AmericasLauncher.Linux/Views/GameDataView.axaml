@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AmericasLauncher.Linux.ViewModels"
+             x:Class="AmericasLauncher.Linux.Views.GameDataView"
+             x:DataType="vm:GameDataViewModel"
+             x:Name="Root">
+  <ScrollViewer>
+    <StackPanel Margin="24,20,24,20" Spacing="10">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Refresh" Command="{Binding RefreshCommand}" VerticalAlignment="Top" />
+        <StackPanel>
+          <TextBlock Classes="title" Text="Game Data" />
+          <TextBlock Classes="subtitle" Text="Saves, mods and settings of the runners. Under Proton they are inside the Wine prefix; nothing is changed here." />
+        </StackPanel>
+      </DockPanel>
+      <TextBlock Text="{Binding PrefixText}" Classes="muted" />
+
+      <ItemsControl ItemsSource="{Binding Folders}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DataFolderViewModel">
+            <Border Classes="panel" Margin="0,0,0,8">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Open" VerticalAlignment="Center" IsEnabled="{Binding Exists}"
+                        Command="{Binding #Root.((vm:GameDataViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}" />
+                <StackPanel Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Info}" Classes="muted" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding Description}" Classes="muted" FontSize="12" />
+                  <SelectableTextBlock Text="{Binding Path}" FontFamily="{StaticResource MonoFont}" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Classes="section" Text="Installed mods" />
+      <Border Classes="log" Padding="10">
+        <SelectableTextBlock Text="{Binding ModsList}" FontFamily="{StaticResource MonoFont}" FontSize="12" TextWrapping="Wrap" />
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

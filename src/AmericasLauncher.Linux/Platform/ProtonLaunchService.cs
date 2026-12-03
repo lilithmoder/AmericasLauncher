@@ -240,6 +240,10 @@ public sealed class ProtonLaunchService
         LaunchPlan plan, ProtonContext ctx, Action<string> log, Action? onExited = null,
         IEnumerable<string>? visiblePaths = null)
     {
+        if (ctx.Backend == ProtonBackend.Umu && ToolchainService.Which("umu-run") == null)
+            throw new InvalidOperationException(
+                $"umu-run is not installed ({ToolchainService.InstallHint("umu-run")}). " +
+                "Install it, or switch to the Proton script in Settings > Proton.");
         ctx.Prefix.EnsureLayout();
         var cmd = ProtonCommand(plan, ctx, visiblePaths);
         foreach (var note in plan.Notes) log(note);

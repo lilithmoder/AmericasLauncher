@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AmericasLauncher.Linux.ViewModels"
+        xmlns:v="using:AmericasLauncher.Linux.Views"
+        x:Class="AmericasLauncher.Linux.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Americas Launcher"
+        Icon="avares://AmericasLauncher/Assets/logo.png"
+        Width="1240" Height="820" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:HomeViewModel"><v:HomeView /></DataTemplate>
+    <DataTemplate DataType="vm:LaunchViewModel"><v:LaunchView /></DataTemplate>
+    <DataTemplate DataType="vm:DarnerViewModel"><v:DarnerView /></DataTemplate>
+    <DataTemplate DataType="vm:FoxHoundViewModel"><v:FoxHoundView /></DataTemplate>
+    <DataTemplate DataType="vm:GameDataViewModel"><v:GameDataView /></DataTemplate>
+    <DataTemplate DataType="vm:PortStatusViewModel"><v:PortStatusView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid ColumnDefinitions="220,*">
+    <Border Grid.Column="0" Background="#0C0F14" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="16,18,16,18">
+          <Image Source="avares://AmericasLauncher/Assets/logo.png" Width="36" Height="36" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Americas" FontWeight="Bold" FontSize="16" />
+            <TextBlock Text="Launcher for Linux" Classes="muted" FontSize="11" />
+          </StackPanel>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Version}" Classes="muted" FontSize="11" Margin="16,8,16,12" />
+        <ListBox Classes="nav" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:PageViewModel">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <PathIcon Data="{Binding Icon, Converter={x:Static v:Converters.Geometry}}" Width="18" Height="18" />
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Top" Classes="banner" Margin="24,14,24,0" IsVisible="{Binding ShowBanner}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Open Settings" Command="{Binding GoToSettingsCommand}" />
+          <TextBlock Text="{Binding Banner}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+        </DockPanel>
+      </Border>
+      <ContentControl Content="{Binding SelectedPage}" />
+    </DockPanel>
+  </Grid>
+</Window>

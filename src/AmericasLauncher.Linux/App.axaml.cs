@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
+using AmericasLauncher.Linux.Platform;
+using AmericasLauncher.Linux.Services;
+using AmericasLauncher.Linux.ViewModels;
+using AmericasLauncher.Linux.Views;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -12,7 +16,11 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.MainWindow = new Avalonia.Controls.Window { Title = "Americas Launcher", Width = 1100, Height = 720 };
+        {
+            var services = new AppServices(new LauncherCore(), new WindowDialogs());
+            desktop.MainWindow = new MainWindow { DataContext = new MainViewModel(services) };
+            desktop.MainWindow.Opened += (_, _) => Console.WriteLine($"Americas Launcher {AppInfo.Version}: window ready.");
+        }
         base.OnFrameworkInitializationCompleted();
     }
 }

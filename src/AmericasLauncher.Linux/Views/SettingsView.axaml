@@ -1,0 +1,259 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AmericasLauncher.Linux.ViewModels"
+             xmlns:c="using:AmericasLauncher.Linux.Controls"
+             x:Class="AmericasLauncher.Linux.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel"
+             x:Name="Root">
+  <DockPanel Margin="24,20,24,12">
+    <TextBlock DockPanel.Dock="Top" Classes="title" Text="Settings" />
+    <TabControl>
+
+      <!-- ============================================================ Game -->
+      <TabItem Header="Game">
+        <ScrollViewer>
+          <StackPanel Spacing="6" MaxWidth="900" HorizontalAlignment="Left" Margin="0,8,12,0">
+            <TextBlock Classes="muted" Text="The folder with the game files and the game's exe (game_scarlett_master.exe or similar). The exe must be inside the folder." />
+            <TextBlock Text="Game folder" Margin="0,8,0,0" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowseGameFolderCommand}" Margin="6,0,0,0" />
+              <TextBox Text="{Binding GameFolder}" />
+            </DockPanel>
+            <TextBlock Text="Game exe" Margin="0,8,0,0" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowseGameExeCommand}" Margin="6,0,0,0" />
+              <TextBox Text="{Binding GameExe}" />
+            </DockPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+              <Button Classes="accent" Content="Save" Command="{Binding SaveGameCommand}" />
+              <TextBlock Text="{Binding GameProblem}" VerticalAlignment="Center" Classes="muted" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- ============================================================ Proton -->
+      <TabItem Header="Proton">
+        <Grid ColumnDefinitions="*,*" Margin="0,8,0,0">
+          <ScrollViewer Grid.Column="0" Margin="0,0,12,0">
+            <StackPanel Spacing="6" Margin="0,0,12,0">
+              <TextBlock Text="How runners are started" />
+              <ComboBox ItemsSource="{x:Static vm:SettingsViewModel.Backends}" SelectedIndex="{Binding BackendIndex}" HorizontalAlignment="Stretch" />
+              <TextBlock Classes="muted" FontSize="12"
+                         Text="umu-run starts Proton inside the Steam Linux Runtime, as Steam does (recommended). The Proton script works without umu but needs an installed Proton build." />
+
+              <TextBlock Text="Proton for every runner" Margin="0,8,0,0" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Choose" Command="{Binding ChooseDefaultProtonCommand}" Margin="6,0,0,0" />
+                <TextBox Text="{Binding DefaultProton}" />
+              </DockPanel>
+
+              <TextBlock Text="Proton per runner (empty: the one above)" Margin="0,8,0,0" />
+              <ItemsControl ItemsSource="{Binding RunnerProton}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:RunnerProtonRow">
+                    <Grid ColumnDefinitions="180,*,Auto" Margin="0,2">
+                      <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <TextBox Grid.Column="1" Text="{Binding Spec}" />
+                      <Button Grid.Column="2" Content="Choose" Margin="6,0,0,0"
+                              Command="{Binding #Root.((vm:SettingsViewModel)DataContext).ChooseRunnerProtonCommand}" CommandParameter="{Binding}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <TextBlock Text="Wine prefix (empty: the launcher's own)" Margin="0,8,0,0" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowsePrefixCommand}" Margin="6,0,0,0" />
+                <TextBox Text="{Binding PrefixDir}" Watermark="~/.local/share/AmericasLauncher/prefixes/default" />
+              </DockPanel>
+              <CheckBox Content="One prefix per runner (saves and caches are then not shared)" IsChecked="{Binding PerRunnerPrefix}" />
+              <TextBlock Text="umu GAMEID" Margin="0,4,0,0" />
+              <TextBox Text="{Binding GameId}" />
+
+              <TextBlock Text="Environment for every runner (NAME=value per line)" Margin="0,8,0,0" />
+              <TextBox Text="{Binding ProtonEnvText}" AcceptsReturn="True" MinHeight="90" FontFamily="{StaticResource MonoFont}" />
+              <TextBlock Classes="muted" FontSize="12"
+                         Text="PROTON_ENABLE_NVAPI=1 gives DLSS and Reflex on NVIDIA (turn it off on NVK or AMD). Your Launch Options and the recommended settings go on top." />
+              <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+                <Button Classes="accent" Content="Save" Command="{Binding SaveProtonCommand}" />
+                <TextBlock Text="{Binding ProtonNote}" VerticalAlignment="Center" Classes="muted" TextWrapping="Wrap" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <DockPanel Grid.Column="1">
+            <StackPanel DockPanel.Dock="Top" Spacing="6">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="small" Content="Rescan" Command="{Binding RescanProtonCommand}" />
+                <TextBlock Text="Proton builds found" FontWeight="SemiBold" />
+              </DockPanel>
+              <Border Classes="log" Padding="8">
+                <SelectableTextBlock Text="{Binding ProtonBuildsText}" FontFamily="{StaticResource MonoFont}" FontSize="12" TextWrapping="Wrap" />
+              </Border>
+              <WrapPanel Margin="0,6,0,6">
+                <Button Content="Set up prefix (wineboot)" Command="{Binding InitPrefixCommand}" Margin="0,0,6,6" />
+                <Button Content="winecfg" Command="{Binding WinecfgCommand}" Margin="0,0,6,6" />
+                <Button Content="Open prefix folder" Command="{Binding OpenPrefixCommand}" Margin="0,0,6,6" />
+              </WrapPanel>
+            </StackPanel>
+            <c:LogView DataContext="{Binding PrefixLog}" MinHeight="120" />
+          </DockPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- ============================================================ Launch Options -->
+      <TabItem Header="Launch Options">
+        <Grid ColumnDefinitions="*,*" Margin="0,8,0,0">
+          <DockPanel Grid.Column="0" Margin="0,0,12,0">
+            <StackPanel DockPanel.Dock="Top" Spacing="6">
+              <ToggleSwitch IsChecked="{Binding UseRecommended}" OnContent="Use each runner's recommended settings"
+                            OffContent="Recommended settings are off" />
+              <TextBlock Text="Runner" Margin="0,6,0,0" />
+              <ComboBox ItemsSource="{Binding OptionRunners}" SelectedItem="{Binding OptionsRunner}" HorizontalAlignment="Stretch" />
+              <TextBlock Text="Environment variables (NAME=value per line; NAME= removes it). {gameFolder}, {gameExe}, {sourceDir} and {file:path} work as on Windows."
+                         Classes="muted" FontSize="12" Margin="0,6,0,0" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,8,0,0">
+              <TextBlock Text="Extra arguments (after the runner's own)" />
+              <TextBox Text="{Binding OptionsArgs}" FontFamily="{StaticResource MonoFont}" />
+              <TextBlock Text="{Binding OptionsNote}" Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+            <TextBox Text="{Binding OptionsEnvText}" AcceptsReturn="True" FontFamily="{StaticResource MonoFont}" MinHeight="160"
+                     Watermark="PROTON_LOG=1&#10;VKD3D_CONFIG=dxr&#10;XCL_PSO_DISK_CACHE=0" />
+          </DockPanel>
+          <DockPanel Grid.Column="1">
+            <TextBlock DockPanel.Dock="Top" Text="Recommended settings of this runner" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <Border Classes="log" Padding="10">
+              <ScrollViewer>
+                <SelectableTextBlock Text="{Binding RecommendedText}" FontSize="12" TextWrapping="Wrap" />
+              </ScrollViewer>
+            </Border>
+          </DockPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- ============================================================ Custom Runners -->
+      <TabItem Header="Custom Runners">
+        <ScrollViewer>
+          <StackPanel Spacing="8" Margin="0,8,12,0">
+            <TextBlock Classes="muted"
+                       Text="Three slots for any runner repository (a fork of VIctory or XCL). Style decides the arguments: VIctory runs 'run &quot;{gameExe}&quot; --execute', XCL runs 'run &quot;{gameFolder}&quot;'. Package is the cargo -p name (empty: the whole workspace); Exe is the built file relative to the source." />
+            <ItemsControl ItemsSource="{Binding CustomSlots}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CustomRunnerSlot">
+                  <Border Classes="panel" Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="110,*,110,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                      <TextBlock Grid.ColumnSpan="4" Text="{Binding Slot}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                      <TextBlock Grid.Row="1" Text="Name" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Name}" Margin="0,2,12,2" />
+                      <TextBlock Grid.Row="1" Grid.Column="2" Text="Repository" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding GitUrl}" Watermark="https://github.com/owner/repo.git" Margin="0,2" />
+                      <TextBlock Grid.Row="2" Text="Style" VerticalAlignment="Center" />
+                      <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{x:Static vm:SettingsViewModel.Styles}" SelectedItem="{Binding Style}"
+                                HorizontalAlignment="Stretch" Margin="0,2,12,2" />
+                      <TextBlock Grid.Row="2" Grid.Column="2" Text="Target" VerticalAlignment="Center" />
+                      <ComboBox Grid.Row="2" Grid.Column="3" ItemsSource="{x:Static vm:SettingsViewModel.Targets}" SelectedItem="{Binding Target}"
+                                HorizontalAlignment="Stretch" Margin="0,2" />
+                      <TextBlock Grid.Row="3" Text="Package" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Package}" Watermark="(whole workspace)" Margin="0,2,12,2" />
+                      <TextBlock Grid.Row="3" Grid.Column="2" Text="Exe" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="3" Grid.Column="3" Text="{Binding Exe}" Watermark="target/release/victory.exe" Margin="0,2" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Classes="accent" Content="Save" Command="{Binding SaveCustomRunnersCommand}" />
+              <TextBlock Text="{Binding CustomNote}" VerticalAlignment="Center" Classes="muted" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- ============================================================ Build and storage -->
+      <TabItem Header="Build &amp; Storage">
+        <ScrollViewer>
+          <StackPanel Spacing="6" Margin="0,8,12,0" MaxWidth="1000" HorizontalAlignment="Left">
+            <ToggleSwitch IsChecked="{Binding ReviewBeforeBuild}" OnContent="Review before build: 'Update Source' and 'Build' are separate"
+                          OffContent="One 'Install / Update' button gets and builds" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <CheckBox Content="I accept Microsoft's licence for the CRT and Windows SDK that cargo-xwin downloads" IsChecked="{Binding XwinAccepted}" />
+              <Button Classes="small" Content="Read it" Command="{Binding OpenXwinLicenseCommand}" />
+            </StackPanel>
+
+            <TextBlock Text="Runner sources folder (empty: the launcher's own)" Margin="0,8,0,0" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowseRunnersDirCommand}" Margin="6,0,0,0" />
+              <TextBox Text="{Binding RunnersDir}" IsReadOnly="True" />
+            </DockPanel>
+            <TextBlock Text="Pipeline / shader cache folder (VICTORY_CACHE_DIR; empty: inside the prefix)" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowseCacheDirCommand}" Margin="6,0,0,0" />
+              <TextBox Text="{Binding CacheDir}" IsReadOnly="True" />
+            </DockPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Content="Reset both folders" Command="{Binding ResetFoldersCommand}" />
+              <Button Content="Edit runners.linux.json" Command="{Binding OpenOverrideFileCommand}"
+                      ToolTip.Tip="{Binding OverrideFile}" />
+            </StackPanel>
+
+            <DockPanel Margin="0,12,0,0">
+              <Button DockPanel.Dock="Right" Classes="small" Content="Refresh" Command="{Binding RefreshStorageCommand}" />
+              <TextBlock Classes="section" Text="Storage" Margin="0" />
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Storage}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StorageItem">
+                  <Grid ColumnDefinitions="260,110,*,Auto,Auto" Margin="0,2">
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="{Binding Size}" VerticalAlignment="Center" Classes="muted" />
+                    <TextBlock Grid.Column="2" Text="{Binding Path}" VerticalAlignment="Center" Classes="muted" FontSize="11"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                    <Button Grid.Column="3" Classes="small" Content="Open" IsEnabled="{Binding Exists}" Margin="6,0,0,0"
+                            Command="{Binding #Root.((vm:SettingsViewModel)DataContext).OpenStorageCommand}" CommandParameter="{Binding}" />
+                    <Button Grid.Column="4" Classes="small" Content="Delete" IsEnabled="{Binding Exists}" Margin="6,0,0,0"
+                            Command="{Binding #Root.((vm:SettingsViewModel)DataContext).DeleteStorageCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Classes="section" Text="Cool Start" />
+            <TextBlock Classes="muted" Text="Deletes every runner source and build, the shader cache, downloads and logs, and resets the folders above." />
+            <CheckBox Content="Also delete the Wine prefixes (saves, mods and game settings are lost)" IsChecked="{Binding CoolStartPrefix}" />
+            <Button Content="Cool Start" Command="{Binding CoolStartCommand}" HorizontalAlignment="Left" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- ============================================================ System check -->
+      <TabItem Header="System check">
+        <ScrollViewer>
+          <StackPanel Spacing="6" Margin="0,8,12,0">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Content="Check again" Command="{Binding CheckSystemCommand}" />
+              <Button Content="Install cargo-xwin" Command="{Binding InstallCargoXwinCommand}"
+                      ToolTip.Tip="cargo install --locked cargo-xwin (into ~/.cargo/bin, no sudo)" />
+              <ProgressBar IsIndeterminate="True" Width="100" IsVisible="{Binding Checking}" VerticalAlignment="Center" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Tools}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ToolRow">
+                  <Grid ColumnDefinitions="90,170,*" Margin="0,3">
+                    <TextBlock Text="{Binding Mark}" FontWeight="SemiBold" Classes.warn="{Binding !Found}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip.Tip="{Binding Purpose}" />
+                    <SelectableTextBlock Grid.Column="2" Text="{Binding Detail}" FontFamily="{StaticResource MonoFont}" FontSize="12" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding GpuText}" TextWrapping="Wrap" Margin="0,8,0,0" />
+            <TextBlock Text="{Binding SystemNote}" Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

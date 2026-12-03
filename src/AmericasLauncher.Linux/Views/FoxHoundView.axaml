@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AmericasLauncher.Linux.ViewModels"
+             xmlns:c="using:AmericasLauncher.Linux.Controls"
+             x:Class="AmericasLauncher.Linux.Views.FoxHoundView"
+             x:DataType="vm:FoxHoundViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="*,*" Margin="24,20,24,20">
+    <StackPanel Grid.Row="0" Grid.ColumnSpan="2">
+      <TextBlock Classes="title" Text="FoxHound" />
+      <TextBlock Classes="subtitle" Text="FoxHound's own launcher, run under Proton. Its settings (launcher.ini) are kept in the Wine prefix." />
+    </StackPanel>
+
+    <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="panel" Margin="0,0,0,10">
+      <StackPanel Spacing="8">
+        <WrapPanel>
+          <Button Content="Install" Command="{Binding InstallCommand}" IsEnabled="{Binding CanWork}" Margin="0,0,6,6" />
+          <Button Content="Check for updates" Command="{Binding CheckCommand}" IsEnabled="{Binding CanWork}" Margin="0,0,6,6" />
+          <Button Content="Releases page" Command="{Binding ReleasesCommand}" Margin="0,0,18,6" />
+          <Button Classes="accent" Content="{Binding LaunchText}" Command="{Binding LaunchOrStopCommand}" IsEnabled="{Binding CanLaunch}"
+                  MinWidth="130" Margin="0,0,6,6" />
+        </WrapPanel>
+        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
+    <Border Grid.Row="2" Grid.Column="0" Classes="panel" Margin="0,0,8,0">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+            <Button Classes="small" Content="Reload" Command="{Binding LoadIniCommand}" />
+            <Button Classes="small accent" Content="Save" Command="{Binding SaveIniCommand}" />
+          </StackPanel>
+          <TextBlock Classes="section" Text="launcher.ini" Margin="0" VerticalAlignment="Center" />
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding IniNote}" Classes="muted" FontSize="12" Margin="0,0,0,8" />
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="4" Margin="0,0,10,0">
+            <TextBlock Text="Game exe" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowseGameExeCommand}" Margin="6,0,0,0" />
+              <TextBox Text="{Binding GameExe}" />
+            </DockPanel>
+            <TextBlock Text="Streamline (DLSS) folder" Margin="0,6,0,0" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowseStreamlineCommand}" Margin="6,0,0,0" />
+              <TextBox Text="{Binding StreamlineDir}" />
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Choices}" Margin="0,8,0,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:IniChoiceViewModel">
+                  <Grid ColumnDefinitions="*,240" Margin="0,2">
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding Texts}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:IniTextViewModel">
+                  <Grid ColumnDefinitions="*,240" Margin="0,2">
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding Text}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <c:LogView Grid.Row="2" Grid.Column="1" DataContext="{Binding Log}" Margin="8,0,0,0" />
+  </Grid>
+</UserControl>

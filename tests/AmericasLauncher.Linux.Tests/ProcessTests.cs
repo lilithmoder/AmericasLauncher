@@ -121,6 +121,30 @@ public class LaunchAndStopTests
         }
     }
 
+    [Fact]
+    public void WithoutUmuRunTheStartExplainsWhatToInstall()
+    {
+        using var t = new TempDir();
+        var oldPath = Environment.GetEnvironmentVariable("PATH");
+        Environment.SetEnvironmentVariable("PATH", t.Path);
+        try
+        {
+            var plan = new LaunchPlan
+            {
+                Exe = t.Sub("v.exe"), Args = [], Env = new Dictionary<string, string?>(), WorkingDirectory = t.Path,
+                LogFile = t.Sub("game.log"),
+            };
+            var ctx = new ProtonContext(ProtonBackend.Umu, "GE-Proton", null, new PrefixLayout(t.Sub("prefix")), "umu-default", t.Path);
+            var ex = Assert.Throws<InvalidOperationException>(() => new ProtonLaunchService().Start(plan, ctx, _ => { }));
+            Assert.Contains("umu-run is not installed", ex.Message);
+            Assert.False(Directory.Exists(t.Sub("prefix")));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("PATH", oldPath);
+        }
+    }
+
     private static bool Has(List<string> lines, string text)
     {
         lock (lines) return lines.Any(l => l.Contains(text, StringComparison.Ordinal));

@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AmericasLauncher.Linux.ViewModels"
+             xmlns:c="using:AmericasLauncher.Linux.Controls"
+             x:Class="AmericasLauncher.Linux.Views.DarnerView"
+             x:DataType="vm:DarnerViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="*,*" Margin="24,20,24,20">
+    <StackPanel Grid.Row="0" Grid.ColumnSpan="2">
+      <TextBlock Classes="title" Text="Darner" />
+      <TextBlock Classes="subtitle"
+                 Text="The Nvidia runner: darner.exe goes into your game folder and is started with no arguments under Proton (DLSS through dxvk-nvapi with PROTON_ENABLE_NVAPI=1)." />
+    </StackPanel>
+
+    <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="panel" Margin="0,0,0,10">
+      <StackPanel Spacing="8">
+        <WrapPanel>
+          <Button Content="Install last" Command="{Binding InstallLastCommand}" IsEnabled="{Binding CanWork}" Margin="0,0,6,6" />
+          <Button Content="Install old" Command="{Binding InstallOldCommand}" IsEnabled="{Binding CanWork}" Margin="0,0,6,6" />
+          <Button Content="Check for updates" Command="{Binding CheckCommand}" IsEnabled="{Binding CanWork}" Margin="0,0,18,6" />
+          <Button Classes="accent" Content="{Binding LaunchText}" Command="{Binding LaunchOrStopCommand}" IsEnabled="{Binding CanLaunch}"
+                  MinWidth="110" Margin="0,0,10,6" />
+          <CheckBox Content="Preload shaders (next start only)" IsChecked="{Binding Preload}" Margin="0,0,18,6" />
+          <Button Content="More" Margin="0,0,6,6">
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="Open the folder of darner.exe" Command="{Binding OpenFolderCommand}" />
+                <MenuItem Header="Keybinds" Command="{Binding KeybindsCommand}" />
+                <MenuItem Header="Delete darner.exe" Command="{Binding DeleteExeCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </WrapPanel>
+        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
+    <Border Grid.Row="2" Grid.Column="0" Classes="panel" Margin="0,0,8,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,8">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+              <Button Classes="small" Content="Reload" Command="{Binding LoadSettingsCommand}" />
+              <Button Classes="small accent" Content="Save" Command="{Binding SaveSettingsCommand}" />
+            </StackPanel>
+            <TextBlock Classes="section" Text="Game settings" Margin="0" VerticalAlignment="Center" />
+          </DockPanel>
+          <TextBlock Text="{Binding SettingsNote}" Classes="muted" FontSize="12" />
+        </StackPanel>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SettingGroupViewModel">
+                <StackPanel Margin="0,0,10,10">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,6,0,4" Foreground="{StaticResource AccentBrush}" />
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SettingRowViewModel">
+                        <Grid ColumnDefinitions="*,190" Margin="0,2" ToolTip.Tip="{Binding Hint}">
+                          <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}"
+                                    IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" />
+                          <TextBox Grid.Column="1" Text="{Binding Text}" IsVisible="{Binding IsText}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <c:LogView Grid.Row="2" Grid.Column="1" DataContext="{Binding Log}" Margin="8,0,0,0" />
+  </Grid>
+</UserControl>

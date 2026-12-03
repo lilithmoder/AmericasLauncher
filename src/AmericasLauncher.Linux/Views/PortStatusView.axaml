@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AmericasLauncher.Linux.ViewModels"
+             xmlns:s="using:AmericasLauncher.Services"
+             x:Class="AmericasLauncher.Linux.Views.PortStatusView"
+             x:DataType="vm:PortStatusViewModel"
+             x:Name="Root">
+  <DockPanel Margin="24,20,24,20">
+    <DockPanel DockPanel.Dock="Top">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+        <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+        <Button Content="Open portwatch-vi.xyz" Command="{Binding OpenSiteCommand}" />
+      </StackPanel>
+      <StackPanel>
+        <TextBlock Classes="title" Text="Port Status" />
+        <TextBlock Classes="subtitle" Text="The race on portwatch-vi.xyz: builds ranked by the players' test reports." />
+      </StackPanel>
+    </DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,10">
+      <TextBlock Text="{Binding Leader}" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding Status}" Classes="muted" />
+    </StackPanel>
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Race}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="s:RaceEntry">
+            <Border Classes="panel" Margin="0,0,0,6" Padding="12,8">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Report" VerticalAlignment="Center"
+                        Command="{Binding #Root.((vm:PortStatusViewModel)DataContext).OpenEntryCommand}" CommandParameter="{Binding}" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding Rank, StringFormat='#{0}'}" FontSize="18" FontWeight="Bold"
+                           Width="48" VerticalAlignment="Center" />
+                <StackPanel Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding ScoreText}" Foreground="{StaticResource AccentBrush}" />
+                    <TextBlock Text="{Binding Status}" Classes="muted" />
+                  </StackPanel>
+                  <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap">
+                    <Run Text="{Binding Reached}" /><Run Text="   FPS " /><Run Text="{Binding FpsText}" />
+                    <Run Text="   Render " /><Run Text="{Binding RenderText}" /><Run Text="   Memory " /><Run Text="{Binding MemoryText}" />
+                    <Run Text="   RT " /><Run Text="{Binding RtText}" /><Run Text="   " /><Run Text="{Binding PlatformText}" />
+                    <Run Text="   " /><Run Text="{Binding GpuText}" />
+                  </TextBlock>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

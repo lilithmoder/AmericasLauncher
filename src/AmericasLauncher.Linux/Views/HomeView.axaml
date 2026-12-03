@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AmericasLauncher.Linux.ViewModels"
+             xmlns:c="using:AmericasLauncher.Linux.Controls"
+             x:Class="AmericasLauncher.Linux.Views.HomeView"
+             x:DataType="vm:HomeViewModel">
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Grid Grid.Row="0" Height="210">
+      <Image Source="avares://AmericasLauncher/Assets/background.jpg" Stretch="UniformToFill" Opacity="0.55" />
+      <Border Background="#99000000" />
+      <StackPanel VerticalAlignment="Bottom" Margin="28,0,28,22" Spacing="4">
+        <TextBlock Text="Quick Play" FontSize="30" FontWeight="Bold" />
+        <TextBlock Text="Choose a runner once; Play gets it, builds it and starts the game under Proton." Classes="muted" />
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="1" Classes="panel" Margin="24,16,24,12">
+      <StackPanel Spacing="10">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Text="Runner" VerticalAlignment="Center" />
+          <ComboBox ItemsSource="{Binding Runners}" SelectedItem="{Binding Runner}" MinWidth="280" PlaceholderText="Choose a runner" />
+          <Button Classes="accent" Content="{Binding PlayText}" Command="{Binding PlayCommand}" IsEnabled="{Binding CanPlay}"
+                  MinWidth="140" FontSize="16" FontWeight="SemiBold" />
+          <Button Content="Update" Command="{Binding UpdateCommand}" IsEnabled="{Binding CanPlay}"
+                  ToolTip.Tip="Check the runner's repository and, if it changed, download and build it again." />
+        </StackPanel>
+        <TextBlock Text="{Binding Status}" />
+        <TextBlock Text="{Binding GameText}" Classes="muted" Classes.warn="{Binding GameMissing}" />
+      </StackPanel>
+    </Border>
+
+    <c:LogView Grid.Row="2" DataContext="{Binding Log}" Margin="24,0,24,20" MinHeight="140" />
+  </Grid>
+</UserControl>

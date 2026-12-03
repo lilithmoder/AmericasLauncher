@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AmericasLauncher.Linux.ViewModels"
+             xmlns:c="using:AmericasLauncher.Linux.Controls"
+             x:Class="AmericasLauncher.Linux.Controls.LogView"
+             x:DataType="vm:LogViewModel">
+  <Border Classes="log">
+    <DockPanel>
+      <DockPanel DockPanel.Dock="Bottom" IsVisible="{Binding ShowInput}" Margin="6,4,6,6">
+        <Button DockPanel.Dock="Right" Content="Send" Command="{Binding SendCommand}" Margin="6,0,0,0" />
+        <TextBox x:Name="InputBox" Text="{Binding Input}" Watermark="Type here and press Enter to send it to the running game"
+                 FontFamily="{StaticResource MonoFont}">
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding SendCommand}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+      </DockPanel>
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4" Margin="4,4,6,0">
+        <Button Classes="small" Content="Copy all" Command="{Binding CopyAllCommand}" />
+        <Button Classes="small" Content="Clear" Command="{Binding ClearCommand}" />
+      </StackPanel>
+      <ListBox x:Name="List" Classes="log" ItemsSource="{Binding Lines}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:LogLine">
+            <c:LogLineBlock Line="{Binding}" TextWrapping="Wrap" FontFamily="{StaticResource MonoFont}" FontSize="12.5" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Border>
+</UserControl>
