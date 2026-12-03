@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Americas Launcher
+Comment=Build and run Xbox Series translation layers under Proton
+Exec=AmericasLauncher
+Icon=americas-launcher
+Categories=Game;
+Terminal=false
+StartupWMClass=AmericasLauncher

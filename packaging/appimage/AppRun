@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Entry point of the AppImage. It does not set LD_LIBRARY_PATH: .NET and Skia load their libraries from their own
+# folder, and git, cargo, umu-run and Proton, which the launcher starts, must use the host's libraries. For the same
+# reason the launcher removes APPDIR, APPIMAGE, ARGV0, OWD, LD_LIBRARY_PATH and LD_PRELOAD from its environment at
+# startup.
+here=$(dirname "$(readlink -f "$0")")
+exec "${APPDIR:-$here}/usr/lib/americaslauncher/AmericasLauncher" "$@"

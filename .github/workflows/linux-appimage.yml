@@ -1,0 +1,66 @@
+name: Linux AppImage
+
+# Tests the Linux port, builds AmericasLauncher-x86_64.AppImage, starts it once under Xvfb and uploads it as a
+# workflow artifact. It never publishes a release (release.yml does that for the Windows build).
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    tags: ["v*.*.*", "linux-v*"]
+    # Path filters apply to branch pushes only; tag pushes always build.
+    paths:
+      - "src/AmericasLauncher.Linux/**"
+      - "src/AmericasLauncher/Models/**"
+      - "src/AmericasLauncher/Services/**"
+      - "src/AmericasLauncher/Data/**"
+      - "src/AmericasLauncher/assets/**"
+      - "tests/AmericasLauncher.Linux.Tests/**"
+      - "packaging/appimage/**"
+      - ".github/workflows/linux-appimage.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q desktop-file-utils xvfb
+
+      # On a tag, v2.1.2 or linux-v2.1.2 becomes the version shown in the app.
+      - name: Resolve version
+        id: ver
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            v="${GITHUB_REF_NAME#linux-}"
+            echo "version=${v#v}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test
+        run: dotnet test tests/AmericasLauncher.Linux.Tests -c Release -nologo
+
+      - name: Build AppImage
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: packaging/appimage/build-appimage.sh
+
+      - name: Smoke test
+        run: packaging/appimage/smoke-test.sh AmericasLauncher-x86_64.AppImage
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AmericasLauncher-x86_64.AppImage
+          path: AmericasLauncher-x86_64.AppImage
+          if-no-files-found: error
