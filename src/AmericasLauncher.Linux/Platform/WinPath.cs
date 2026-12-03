@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace AmericasLauncher.Linux.Platform;
 
@@ -8,7 +9,7 @@ namespace AmericasLauncher.Linux.Platform;
 /// /home/me/Game/game.exe is Z:\home\me\Game\game.exe. Every path that reaches a runner (arguments, environment
 /// values, settings files the runner reads) goes through here.
 /// </summary>
-public static class WinPath
+public static partial class WinPath
 {
     /// <summary>True for "C:\..." or "C:/..." (a path that is already a Windows path).</summary>
     public static bool IsWindowsPath(string? path) =>
@@ -45,13 +46,19 @@ public static class WinPath
 
     /// <summary>
     /// Fills {gameFolder}, {gameExe} and {sourceDir} with their Windows paths. {file:...} placeholders are left for
-    /// <c>LaunchOptionsService.ExpandValue</c>, which reads them from the Linux file system.
+    /// <c>LaunchOptionsService.ExpandValue</c>, which reads them from the Linux file system; their backslashes (a
+    /// value written for Windows, {file:lists\skip.txt}) become slashes so the file is found.
     /// </summary>
     public static string FillPlaceholders(string text, string gameFolder, string gameExe, string sourceDir) =>
-        text
-            .Replace("{sourceDir}", ToWindows(sourceDir))
-            .Replace("{gameFolder}", ToWindows(gameFolder))
-            .Replace("{gameExe}", ToWindows(gameExe));
+        FilePlaceholder().Replace(
+            text
+                .Replace("{sourceDir}", ToWindows(sourceDir))
+                .Replace("{gameFolder}", ToWindows(gameFolder))
+                .Replace("{gameExe}", ToWindows(gameExe)),
+            m => "{file:" + m.Groups[1].Value.Replace('\\', '/') + "}");
+
+    [GeneratedRegex(@"\{file:([^}]+)\}")]
+    private static partial Regex FilePlaceholder();
 }
 
 /// <summary>Windows command lines (the format of a runner's launchArgs) to and from argument lists.</summary>

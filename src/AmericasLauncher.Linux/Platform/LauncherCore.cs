@@ -53,6 +53,13 @@ public sealed class LauncherCore
     /// <summary>True when the runner has no AMD / Nvidia preset choice (XCL-style runners and Leila).</summary>
     public bool HasNoGpuChoice(RunnerProfile p) => IsLeila(p) || Catalog.InfoFor(p).Style == "xcl";
 
+    /// <summary>
+    /// Series S/X choice: VIctory-style runners (--execute) and every XCL-style runner (XCL_DEVICE_TYPE). Upstream's
+    /// RunnerProfile.SupportsConsole only knows the id "xcl", not the Linux forks or XCL-style Custom Runners.
+    /// </summary>
+    public bool SupportsConsole(RunnerProfile p) =>
+        !IsLeila(p) && (Catalog.InfoFor(p).Style == "xcl" || p.LaunchArgs.Contains("--execute", StringComparison.Ordinal));
+
     /// <summary>"amd", "nvidia" or "off"; every runner starts with it off.</summary>
     public string GpuFor(RunnerProfile p) =>
         Config.RunnerGpu.TryGetValue(p.Id, out var g) && g is "amd" or "nvidia" or "off" ? g : "off";

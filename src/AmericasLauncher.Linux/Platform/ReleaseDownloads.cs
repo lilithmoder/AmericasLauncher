@@ -175,17 +175,23 @@ public static partial class ReleaseDownloads
                     }
                 }
             }
-            var hash = FileSha256(part);
-            if (!string.IsNullOrEmpty(sha256) && !string.Equals(hash, sha256, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException($"SHA-256 mismatch: expected {sha256}, got {hash}. The file was not kept.");
-            File.Move(part, target, overwrite: true);
-            return hash;
+            return Keep(part, target, sha256);
         }
         catch
         {
             try { File.Delete(part); } catch { /* ignore */ }
             throw;
         }
+    }
+
+    /// <summary>Moves a finished download into place when its SHA-256 matches (or none is expected); returns the hash.</summary>
+    internal static string Keep(string part, string target, string? sha256)
+    {
+        var hash = FileSha256(part);
+        if (!string.IsNullOrEmpty(sha256) && !string.Equals(hash, sha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"SHA-256 mismatch: expected {sha256}, got {hash}. The file was not kept.");
+        File.Move(part, target, overwrite: true);
+        return hash;
     }
 
     public static string FileSha256(string path)

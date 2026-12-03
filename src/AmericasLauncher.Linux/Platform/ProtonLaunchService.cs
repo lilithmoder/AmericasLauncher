@@ -82,8 +82,12 @@ public sealed class RunningGame
     }
 
     /// <summary>Stops the game and every Windows process of its prefix.</summary>
-    public Task<int> StopAsync(Action<string> log) =>
-        ProcessTracker.StopAsync(Pgid, _process, _ctx.Build?.WineServer, _ctx.Prefix, log, TimeSpan.FromSeconds(5));
+    public Task<int> StopAsync(Action<string> log)
+    {
+        // With umu and a name such as "GE-Proton", the build is downloaded by the first launch: look for it again.
+        var build = _ctx.Build ?? ProtonService.Resolve(_ctx.ProtonSpec, ProtonService.Discover(_ctx.Home));
+        return ProcessTracker.StopAsync(Pgid, _process, build?.WineServer, _ctx.Prefix, log, TimeSpan.FromSeconds(5));
+    }
 }
 
 /// <summary>

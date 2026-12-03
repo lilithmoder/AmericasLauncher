@@ -99,8 +99,14 @@ public static class LinuxConfigService
     {
         try
         {
-            if (File.Exists(path))
-                return JsonSerializer.Deserialize<LinuxConfig>(File.ReadAllText(path), Options) ?? new LinuxConfig();
+            if (File.Exists(path) && JsonSerializer.Deserialize<LinuxConfig>(File.ReadAllText(path), Options) is { } c)
+            {
+                // The serializer makes plain dictionaries; runner ids are compared without case everywhere else.
+                c.RunnerProton = new(c.RunnerProton ?? new(), StringComparer.OrdinalIgnoreCase);
+                c.CustomRunners = new(c.CustomRunners ?? new(), StringComparer.OrdinalIgnoreCase);
+                c.ProtonEnv ??= new();
+                return c;
+            }
         }
         catch (JsonException)
         {

@@ -11,7 +11,11 @@ public sealed class PrefixLayout
     /// <summary>Proton's Windows user name.</summary>
     public const string WindowsUser = "steamuser";
 
-    public PrefixLayout(string dir) => Dir = Path.GetFullPath(dir);
+    public PrefixLayout(string dir)
+    {
+        var full = Path.GetFullPath(dir);
+        Dir = full.Length > 1 ? full.TrimEnd('/') : full;
+    }
 
     public string Dir { get; }
 
